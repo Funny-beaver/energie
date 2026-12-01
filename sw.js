@@ -1,6 +1,6 @@
 // Garde l'app disponible hors ligne. Aucune donnée n'est envoyée.
 // Réseau d'abord (pour recevoir les mises à jour), copie locale si pas d'internet.
-const CACHE = "energie-v8";
+const CACHE = "energie-v7";
 const FILES = ["./", "index.html", "app.js", "style.css", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: "reload"})))).then(() => self.skipWaiting())));
