@@ -108,4 +108,15 @@ html,body{margin:0}
 .chip:focus-visible{outline:3px solid var(--sky-ink);outline-offset:2px}
 .demo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.85rem;color:var(--muted)}
 @media (prefers-reduced-motion: reduce){.pop,.hearts span,.macaron::after,.spark{animation:none!important}.hearts,.macaron::after{display:none}}
-
+/* easter egg : chouette qui fait coucou */
+.hello{position:relative;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hello h1,.hello p{position:relative;z-index:1}
+.peek{position:absolute;right:14px;bottom:0;width:84px;z-index:0;transform:translateY(105%);pointer-events:none}
+.peek img{display:block;width:100%;height:auto}
+.peek .bubble{position:absolute;top:-6px;right:78px;background:#fff;color:#5A3046;font-weight:700;font-size:.85rem;
+  padding:4px 10px;border-radius:999px;white-space:nowrap;opacity:0}
+.hello.play .peek{animation:peek 3s ease-in-out}
+.hello.play .bubble{animation:bubble 3s ease-in-out}
+@keyframes peek{0%{transform:translateY(105%)}14%,30%{transform:translateY(38%)}40%{transform:translateY(105%)}55%,88%{transform:translateY(30%)}100%{transform:translateY(105%)}}
+@keyframes bubble{0%,55%{opacity:0}62%,85%{opacity:1}92%,100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.hello.play .peek{animation:none;transform:translateY(30%)}.hello.play .bubble{animation:none;opacity:1}}

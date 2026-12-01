@@ -1,7 +1,7 @@
 const LEVELS=[
   {n:1,a:"↓",e:"🪫",l:"J'ai pas d'énergie",c:"#FFD3B5"},
-  {n:2,a:"=",e:"😊",l:"OK, neutre",c:"#DCCDF4"},
-  {n:3,a:"↑",e:"😎",l:"J'ai de l'énergie",c:"#C9EBC3"}
+  {n:2,a:"=",e:"✔️",l:"OK, neutre",c:"#DCCDF4"},
+  {n:3,a:"↑",e:"🔋",l:"J'ai de l'énergie",c:"#C9EBC3"}
 ];
 const KEY="energie-v3"; // v3 = 3 états (1 ↓, 2 =, 3 ↑)
 const $=id=>document.getElementById(id);
@@ -160,6 +160,9 @@ async function sendBon(){
   catch(e){$("bonMsg").textContent=text;}
 }
 $("bonSend").onclick=sendBon;
+// easter egg : toucher le titre fait apparaître la chouette (coucou !)
+$("hello").addEventListener("click",()=>{const h=$("hello");if(h.classList.contains("play"))return;
+  h.classList.add("play");setTimeout(()=>h.classList.remove("play"),3000);});
 function show(v){
   ["noter","cal","rappel"].forEach(x=>$("v-"+x).hidden=x!==v);
   document.querySelectorAll(".nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"page":"false"));
