@@ -69,7 +69,7 @@ function renderCal(){
   }
   $("legend").innerHTML=LEVELS.map(L=>`<span><i class="dot"></i>${L.a} ${L.e}</span>`).join("");
   $("legend").querySelectorAll(".dot").forEach((d,i)=>d.style.background=LEVELS[i].c);
-  renderCycles();
+  renderCycles();if(cTab==="curve")renderCurve();
   $("exampleNote").hidden=!state.examples;
 }
 function renderCycles(){
@@ -163,6 +163,59 @@ $("bonSend").onclick=sendBon;
 // easter egg : toucher le titre fait apparaître la chouette (coucou !)
 $("hello").addEventListener("click",()=>{const h=$("hello");if(h.classList.contains("play"))return;
   h.classList.add("play");setTimeout(()=>h.classList.remove("play"),3000);});
+
+// ---- Courbe ----
+const PERIODS=[["week","Semaine"],["roll","Mois glissant"],["month","Mois calendaire"],["quarter","Trimestre"],["year","Année"]];
+let cPeriod="week",cOffset=0,cTab="curve";
+function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x;}
+function periodRange(){
+  const t=new Date();t.setHours(0,0,0,0);let a,b,label;
+  if(cPeriod==="week"){const mon=addDays(t,-((t.getDay()+6)%7)+7*cOffset);a=mon;b=addDays(mon,6);label="Semaine du "+a.getDate()+" "+MONTHS[a.getMonth()];}
+  else if(cPeriod==="roll"){b=addDays(t,30*cOffset);a=addDays(b,-29);label="Du "+a.getDate()+" "+MONTHS[a.getMonth()]+" au "+b.getDate()+" "+MONTHS[b.getMonth()];}
+  else if(cPeriod==="month"){a=new Date(t.getFullYear(),t.getMonth()+cOffset,1);b=new Date(a.getFullYear(),a.getMonth()+1,0);label=MONTHS[a.getMonth()]+" "+a.getFullYear();}
+  else if(cPeriod==="quarter"){const q=Math.floor(t.getMonth()/3)+cOffset;a=new Date(t.getFullYear(),q*3,1);b=new Date(a.getFullYear(),a.getMonth()+3,0);label=(Math.floor(a.getMonth()/3)+1)+"ᵉ trimestre "+a.getFullYear();}
+  else{a=new Date(t.getFullYear()+cOffset,0,1);b=new Date(a.getFullYear(),11,31);label="Année "+a.getFullYear();}
+  return {a,b,label};
+}
+function curvePoints(){ // [{x:index,v:1..3|null,lab}]
+  const {a,b}=periodRange();const weekly=(cPeriod==="quarter"||cPeriod==="year");const pts=[];
+  if(!weekly){for(let d=new Date(a);d<=b;d=addDays(d,1)){const v=state.days[iso(d)];pts.push({v:v>=1&&v<=3?v:null,d:new Date(d)});}}
+  else{let d=addDays(a,-((a.getDay()+6)%7));while(d<=b){let s=0,n=0;for(let i=0;i<7;i++){const k=addDays(d,i);if(k<a||k>b)continue;const v=state.days[iso(k)];if(v>=1&&v<=3){s+=v;n++;}}
+    pts.push({v:n?s/n:null,d:new Date(d)});d=addDays(d,7);}}
+  return {pts,weekly};
+}
+function smoothPath(p){ // Catmull-Rom -> Bézier
+  if(p.length===1)return `M${p[0][0]},${p[0][1]}`;
+  let s=`M${p[0][0]},${p[0][1]}`;
+  for(let i=0;i<p.length-1;i++){const p0=p[i-1]||p[i],p1=p[i],p2=p[i+1],p3=p[i+2]||p2;
+    const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];
+    s+=` C${c1[0].toFixed(1)},${Math.max(18,Math.min(146,c1[1])).toFixed(1)} ${c2[0].toFixed(1)},${Math.max(18,Math.min(146,c2[1])).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;}
+  return s;
+}
+function renderCurve(){
+  $("periods").innerHTML="";
+  PERIODS.forEach(([k,l])=>{const b=document.createElement("button");b.className="chip";b.textContent=l;b.setAttribute("aria-pressed",k===cPeriod?"true":"false");
+    b.onclick=()=>{cPeriod=k;cOffset=0;renderCurve();};$("periods").appendChild(b);});
+  const {label}=periodRange();$("cLabel").textContent=label;$("cNext").disabled=cOffset>=0;
+  const {pts,weekly}=curvePoints();const L=34,R=332,T=22,B=142;const n=pts.length;
+  const X=i=>n<2?(L+R)/2:L+(R-L)*i/(n-1),Y=v=>B-(v-1)/2*(B-T);
+  let svg=`<defs><linearGradient id="cg" x1="0" y1="${T}" x2="0" y2="${B}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7CC673"/><stop offset=".5" stop-color="#A98BE0"/><stop offset="1" stop-color="#F5A06B"/></linearGradient></defs>`;
+  [[3,"🔋"],[2,"✔️"],[1,"🪫"]].forEach(([v,e])=>{svg+=`<line class="grid" x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="emo" x="4" y="${Y(v)+5}">${e}</text>`;});
+  // segments séparés aux jours sans note
+  let seg=[],count=0;const flush=()=>{if(seg.length>1)svg+=`<path d="${smoothPath(seg)}" fill="none" stroke="url(#cg)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    seg.forEach(q=>svg+=`<circle cx="${q[0]}" cy="${q[1]}" r="${n>40?2:3.5}" fill="url(#cg)"/>`);seg=[];};
+  pts.forEach((q,i)=>{if(q.v==null){flush();return;}count++;seg.push([X(i),Y(q.v)]);});flush();
+  // étiquettes en bas
+  const step=Math.max(1,Math.ceil(n/7));
+  pts.forEach((q,i)=>{if(i%step&&i!==n-1)return;const t=cPeriod==="week"?DOW[(q.d.getDay()+6)%7]:(cPeriod==="year"?MONTHS[q.d.getMonth()].slice(0,3):q.d.getDate()+"/"+(q.d.getMonth()+1));
+    svg+=`<text x="${X(i)}" y="168" text-anchor="middle">${t}</text>`;});
+  $("curve").innerHTML=svg;
+  $("cNote").textContent=count?(weekly?"Un point = la moyenne d'une semaine.":"Un point = un jour. Les trous sont les jours sans note."):"Aucune note sur cette période.";
+}
+function showTab(t){cTab=t;$("tabCurve").setAttribute("aria-selected",t==="curve");$("tabCycles").setAttribute("aria-selected",t==="cycles");
+  $("paneCurve").hidden=t!=="curve";$("paneCycles").hidden=t!=="cycles";if(t==="curve")renderCurve();}
+$("tabCurve").onclick=()=>showTab("curve");$("tabCycles").onclick=()=>showTab("cycles");
+$("cPrev").onclick=()=>{cOffset--;renderCurve();};$("cNext").onclick=()=>{if(cOffset<0){cOffset++;renderCurve();}};
 function show(v){
   ["noter","cal","rappel"].forEach(x=>$("v-"+x).hidden=x!==v);
   document.querySelectorAll(".nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"page":"false"));

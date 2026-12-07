@@ -120,3 +120,17 @@ html,body{margin:0}
 @keyframes peek{0%{transform:translateY(105%)}14%,30%{transform:translateY(38%)}40%{transform:translateY(105%)}55%,88%{transform:translateY(30%)}100%{transform:translateY(105%)}}
 @keyframes bubble{0%,55%{opacity:0}62%,85%{opacity:1}92%,100%{opacity:0}}
 @media (prefers-reduced-motion: reduce){.hello.play .peek{animation:none;transform:translateY(30%)}.hello.play .bubble{animation:none;opacity:1}}
+
+/* courbe */
+.seg{display:flex;background:var(--bg);border-radius:999px;padding:4px;gap:4px;margin-bottom:14px}
+.seg button{flex:1;border:none;border-radius:999px;padding:9px 6px;font:inherit;font-weight:700;background:transparent;color:var(--muted);cursor:pointer}
+.seg button[aria-selected="true"]{background:var(--sky);color:#33405A}
+.seg button:focus-visible{outline:3px solid var(--sky-ink);outline-offset:2px}
+.periods{margin-bottom:10px}
+.periods .chip{background:var(--bg);color:var(--fg);font-size:.85rem;padding:8px 12px}
+.periods .chip[aria-pressed="true"]{background:var(--mint);color:#2E5A2A}
+.curvebox{margin-top:10px;width:100%}
+#curve{display:block;width:100%;height:auto;overflow:visible}
+#curve text{font-family:var(--body);font-size:10px;fill:var(--muted)}
+#curve .emo{font-size:15px}
+#curve .grid{stroke:var(--line);stroke-width:1}
