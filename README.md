@@ -26,6 +26,12 @@ Dans l'app **Raccourcis** : Automatisation → Nouvelle → **Heure de la journ�
 - Si un jour est oublié, le compteur repart de zéro ; les bons gagnés sont gardés.
 - Les animations sont coupées si « Réduire les animations » est activé sur l'iPhone.
 
+## Courbe de suivi
+
+Dans l'onglet **Calendrier** : bouton **Courbe** (par défaut) ou **Mes cycles**.
+Périodes : semaine, mois glissant, mois calendaire, trimestre, année (flèches ‹ › pour remonter).
+Un point par jour ; pour le trimestre et l'année, un point = la moyenne d'une semaine. Les jours sans note laissent un trou.
+
 ## Sauvegarde
 
 Bouton **Sauvegarder** dans l'onglet Rappel : enregistre une copie (fichier .json), par exemple dans Fichiers. **Restaurer** la recharge.
