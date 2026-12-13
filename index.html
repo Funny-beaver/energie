@@ -69,6 +69,8 @@
         </div>
         <div class="curvebox"><svg id="curve" viewBox="0 0 340 180" role="img" aria-label="Courbe d'énergie"></svg></div>
         <p class="note" id="cNote"></p>
+        <div class="row"><button class="btn" id="xlsBtn">Exporter en Excel</button></div>
+        <p class="note" id="xlsMsg" aria-live="polite"></p>
       </div>
       <div id="paneCycles" hidden>
         <h2>Mes cycles</h2>
@@ -123,6 +125,7 @@
   </div>
 </div>
 
+<script src="xlsx.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

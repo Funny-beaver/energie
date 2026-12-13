@@ -216,6 +216,24 @@ function showTab(t){cTab=t;$("tabCurve").setAttribute("aria-selected",t==="curve
   $("paneCurve").hidden=t!=="curve";$("paneCycles").hidden=t!=="cycles";if(t==="curve")renderCurve();}
 $("tabCurve").onclick=()=>showTab("curve");$("tabCycles").onclick=()=>showTab("cycles");
 $("cPrev").onclick=()=>{cOffset--;renderCurve();};$("cNext").onclick=()=>{if(cOffset<0){cOffset++;renderCurve();}};
+
+// ---- Export Excel de la période affichée ----
+async function exportXlsx(){
+  const {label}=periodRange();const {pts,weekly}=curvePoints();
+  const name=n=>n>=2.5?LEVELS[2]:n>=1.5?LEVELS[1]:LEVELS[0];
+  const fmt=d=>pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear();
+  const rows=[[weekly?"Semaine du":"Date","État","Valeur"]];
+  pts.forEach(q=>rows.push([fmt(q.d),q.v==null?"":(weekly?"Moyenne ":"")+name(q.v).e+" "+name(q.v).l,q.v==null?"":Math.round(q.v*100)/100]));
+  const legend=["Légende","3 = "+LEVELS[2].e+" "+LEVELS[2].l,"2 = "+LEVELS[1].e+" "+LEVELS[1].l,"1 = "+LEVELS[0].e+" "+LEVELS[0].l];
+  const blob=buildXlsx({title:"Mon énergie : "+label,rows,legend});
+  const fname="energie-"+label.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".xlsx";
+  try{const f=new File([blob],fname,{type:blob.type});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:fname});$("xlsMsg").textContent="Fichier prêt ✓";return;}}
+  catch(e){if(e&&e.name==="AbortError")return;}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();a.remove();
+  $("xlsMsg").textContent="Fichier enregistré ✓ ("+fname+")";
+}
+$("xlsBtn").onclick=exportXlsx;
 function show(v){
   ["noter","cal","rappel"].forEach(x=>$("v-"+x).hidden=x!==v);
   document.querySelectorAll(".nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v?"page":"false"));
